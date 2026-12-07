@@ -327,31 +327,37 @@ namespace Flow.Launcher.Plugin.WallpaperEngineController
 
         public bool Quit()
         {
-            // Execute quit command via CLI
-            bool result = ExecuteCommand("quit");
-            if (!result)
+            // Wallpaper Engine has no "-control quit" CLI command; terminate its processes directly.
+            bool anyError = false;
+            foreach (var name in new[] { "wallpaper64", "wallpaper32", "wallpaperui", "webwallpaper32" })
             {
-                // Fallback: kill running wallpaper processes
                 try
                 {
-                    foreach (var name in new[] { "wallpaper64", "wallpaper32", "wallpaperui" })
+                    foreach (var proc in Process.GetProcessesByName(name))
                     {
-                        foreach (var proc in Process.GetProcessesByName(name))
+                        using (proc)
                         {
-                            proc.Kill();
+                            try
+                            {
+                                proc.Kill(entireProcessTree: true);
+                                proc.WaitForExit(1000);
+                            }
+                            catch
+                            {
+                                // Process may have already exited
+                            }
                         }
                     }
-                    result = true;
                 }
                 catch
                 {
-                    // Ignore
+                    anyError = true;
                 }
             }
 
-            // Clean up stale lock files
+            // Clean up stale lock files after processes have exited
             ClearStaleLockFiles();
-            return result;
+            return !anyError;
         }
 
         // ================= CONFIG DATA PARSING =================
