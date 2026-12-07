@@ -121,6 +121,12 @@ namespace Flow.Launcher.Plugin.WallpaperEngineController
 
         // ================= WIN32 INTEROP =================
 
+        [DllImport("user32.dll", CharSet = CharSet.Auto, SetLastError = true)]
+        private static extern bool SystemParametersInfo(int uAction, int uParam, string? lpvParam, int fuWinIni);
+        private const int SPI_SETDESKWALLPAPER = 0x0014;
+        private const int SPIF_UPDATEINIFILE = 0x01;
+        private const int SPIF_SENDCHANGE = 0x02;
+
         [DllImport("user32.dll")]
         private static extern int GetSystemMetrics(int nIndex);
         private const int SM_CMONITORS = 80;
@@ -327,9 +333,18 @@ namespace Flow.Launcher.Plugin.WallpaperEngineController
 
         public bool Quit()
         {
-            // Wallpaper Engine has no "-control quit" CLI command; terminate its processes directly.
+            // Wallpaper Engine has no "-control quit" CLI command and ignores WM_CLOSE.
+            // Stop wallpapers first so it unloads its canvas before we terminate the processes.
+            bool isRunning = Process.GetProcessesByName("wallpaper64").Length > 0 ||
+                             Process.GetProcessesByName("wallpaper32").Length > 0;
+            if (isRunning)
+            {
+                ExecuteCommand("stop");
+                System.Threading.Thread.Sleep(500);
+            }
+
             bool anyError = false;
-            foreach (var name in new[] { "wallpaper64", "wallpaper32", "wallpaperui", "webwallpaper32" })
+            foreach (var name in new[] { "wallpaper64", "wallpaper32", "wallpaperui", "webwallpaper32", "ui32", "ui64" })
             {
                 try
                 {
@@ -357,7 +372,25 @@ namespace Flow.Launcher.Plugin.WallpaperEngineController
 
             // Clean up stale lock files after processes have exited
             ClearStaleLockFiles();
+
+            // Force Windows to repaint the default desktop wallpaper instead of leaving a blank screen
+            RestoreDesktopWallpaper();
+
             return !anyError;
+        }
+
+        private static void RestoreDesktopWallpaper()
+        {
+            try
+            {
+                using var key = Registry.CurrentUser.OpenSubKey(@"Control Panel\Desktop", false);
+                string? wallpaperPath = key?.GetValue("WallPaper") as string;
+                SystemParametersInfo(SPI_SETDESKWALLPAPER, 0, wallpaperPath ?? "", SPIF_UPDATEINIFILE | SPIF_SENDCHANGE);
+            }
+            catch
+            {
+                // Best-effort desktop refresh
+            }
         }
 
         // ================= CONFIG DATA PARSING =================
