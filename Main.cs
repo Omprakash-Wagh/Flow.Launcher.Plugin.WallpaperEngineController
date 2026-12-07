@@ -54,7 +54,6 @@ namespace Flow.Launcher.Plugin.WallpaperEngineController
                 "recent" or "recents" => _resultFactory.BuildRecentResults(subQuery),
                 "icon" or "icons" => _resultFactory.BuildIconResults(subQuery),
                 "settings" or "setting" or "browse" => _resultFactory.BuildSettingsResult(),
-                "quit" or "exit" => _resultFactory.BuildQuitResult(),
                 _ => _resultFactory.BuildFilteredMainMenu(search)
             };
         }

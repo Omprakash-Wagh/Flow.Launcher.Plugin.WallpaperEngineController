@@ -48,7 +48,6 @@
 | `wp recent <filter>` | Search and apply recently used wallpapers |
 | `wp icons` | Toggle Windows desktop icons visibility (`show` / `hide`) |
 | `wp settings` | Open Wallpaper Engine (gear icon in top right opens Settings) |
-| `wp quit` | Completely exit Wallpaper Engine |
 
 ---
 

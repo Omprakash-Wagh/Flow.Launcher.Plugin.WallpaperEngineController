@@ -211,14 +211,6 @@ namespace Flow.Launcher.Plugin.WallpaperEngineController.ResultBuilders
                         return true; 
                     },
                     Score = 50
-                },
-                new Result
-                {
-                    Title = "Quit Wallpaper Engine",
-                    SubTitle = "Close Wallpaper Engine completely",
-                    IcoPath = GetIcon("quit"),
-                    Action = _ => { _service.Quit(); return true; },
-                    Score = 40
                 }
             };
         }
@@ -677,17 +669,6 @@ namespace Flow.Launcher.Plugin.WallpaperEngineController.ResultBuilders
                     _context.API.ShowMsg("Wallpaper Engine", "Opened Wallpaper Engine — click the gear icon in the top right to access Settings.", GetIcon("settings"));
                     return true; 
                 }
-            }
-        };
-
-        public List<Result> BuildQuitResult() => new()
-        {
-            new Result
-            {
-                Title = "Quit Wallpaper Engine",
-                SubTitle = "Exit Wallpaper Engine completely",
-                IcoPath = GetIcon("quit"),
-                Action = _ => { _service.Quit(); return true; }
             }
         };
     }

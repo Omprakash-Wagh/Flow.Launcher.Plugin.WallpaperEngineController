@@ -3,7 +3,7 @@
   "Name": "Wallpaper Engine Controller",
   "Description": "Control Wallpaper Engine (pause, mute, profiles, playlists, recents, and right-click tray actions)",
   "Author": "Omprakash-Wagh",
-  "Version": "1.0.2",
+  "Version": "1.0.3",
   "Language": "csharp",
   "Website": "https://github.com/Omprakash-Wagh/Flow.Launcher.Plugin.WallpaperEngineController",
   "ExecuteFileName": "Flow.Launcher.Plugin.WallpaperEngineController.dll",
